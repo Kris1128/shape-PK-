@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>课堂PK：形状大挑战 | Group A vs Group B</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e5a8a 0%, #0e3a5a 100%);
+            font-family: 'Segoe UI', 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255,248,225,0.9);
+            border-radius: 80px 80px 60px 60px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4), inset 0 1px 4px rgba(255,255,200,0.8);
+            padding: 20px 25px 30px;
+        }
+
+        .question-area {
+            background: #ffefc0;
+            border-radius: 60px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 0 #b97f3a;
+            text-align: center;
+            border: 2px solid #ffcf8a;
+        }
+        .question-text {
+            font-size: 2.2rem;
+            font-weight: bold;
+            background: #fff2db;
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 50px;
+            color: #b45116;
+            letter-spacing: 2px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05), 0 5px 0 #e6b86e;
+        }
+        .timer-area {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .timer-bar-bg {
+            width: 260px;
+            background-color: #e0cba0;
+            border-radius: 30px;
+            height: 14px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 4px #aa8e5a;
+        }
+        .timer-bar {
+            width: 100%;
+            height: 100%;
+            background-color: #f5a623;
+            border-radius: 30px;
+            transition: width 0.1s linear;
+        }
+        .time-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: #2d2b26;
+            padding: 4px 14px;
+            border-radius: 40px;
+            color: #ffd966;
+            font-family: monospace;
+            box-shadow: inset 0 0 0 2px #f5b642, 0 2px 6px black;
+        }
+
+        /* 左右布局 - 自然分布（不强制居中） */
+        .pk-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+        .player-card {
+            flex: 1;
+            min-width: 280px;
+            background: #fff9ef;
+            border-radius: 55px;
+            padding: 20px 15px 15px;
+            box-shadow: 0 15px 0 #bba26b;
+            border: 2px solid #ffe3aa;
+        }
+        .player-left { background: #ffe6d5; }
+        .player-right { background: #d9f0f7; }
+
+        /* 标题框：居中显示 */
+        .player-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 8px;
+            background: #fff0c0;
+            border-radius: 50px;
+            display: inline-block;
+            width: 80%;
+            margin: 0 auto 15px;
+            box-shadow: inset 0 1px 3px #efcf91, 0 3px 0 #b47c44;
+            color: #5e2e0e;
+        }
+        .left-name { background: #ffc896; color:#a43f00; }
+        .right-name { background: #c6e9ff; color:#005f8c; }
+        
+        .shapes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+            gap: 12px;
+            justify-items: center;
+            align-items: center;
+            margin: 20px 0 15px;
+        }
+        .shape-card {
+            background: white;
+            border-radius: 28px;
+            padding: 12px 6px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0 #c5b28b;
+            border: 2px solid #f7de9c;
+        }
+        .shape-card:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #b59764;
+        }
+        .shape-canvas {
+            display: block;
+            width: 70px;
+            height: 70px;
+            margin: 5px auto;
+        }
+        .shape-label {
+            font-size: 0.75rem;
+            margin-top: 6px;
+            background: #f5e5c4;
+            padding: 2px 10px;
+            border-radius: 30px;
+            color: #744d1e;
+            font-weight: bold;
+            transition: all 0.1s;
+        }
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: #f2e0be;
+            border-radius: 40px;
+            padding: 8px 20px;
+            margin-top: 12px;
+        }
+        .score-label {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #8b5a2b;
+        }
+        .score-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            background: #2b2b1f;
+            padding: 0 20px;
+            border-radius: 50px;
+            color: #ffdd99;
+            font-family: monospace;
+            min-width: 80px;
+            text-align: center;
+        }
+        .control-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-top: 25px;
+            gap: 15px;
+        }
+        .info-area {
+            background: #ffefcf;
+            border-radius: 50px;
+            padding: 6px 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #3c2a1f;
+            white-space: nowrap;
+        }
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 0 auto;
+        }
+        .start-btn {
+            background: #f3b33d;
+            border: none;
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 10px 28px;
+            border-radius: 60px;
+            color: #2f2a1f;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 6px 0 #a0621a;
+            letter-spacing: 3px;
+        }
+        .start-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #a0621a;
+        }
+        .assist-btn {
+            background: #6c8c6e;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 8px 20px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 4px 0 #3e5a41;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .assist-btn.active {
+            background: #2e7d32;
+            box-shadow: 0 4px 0 #1b5e20;
+        }
+        .assist-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #3e5a41;
+        }
+        .winner-message {
+            background: gold;
+            padding: 8px 25px;
+            border-radius: 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #a33300;
+            white-space: nowrap;
+        }
+        .shape-card.disabled-card {
+            pointer-events: none;
+            filter: grayscale(0.2);
+        }
+        @media (max-width: 860px) {
+            .control-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .info-area, .winner-message {
+                text-align: center;
+                white-space: normal;
+            }
+            .button-group {
+                order: 1;
+                margin: 10px 0;
+            }
+        }
+        @media (max-width: 780px) {
+            .question-text { font-size: 1.4rem; }
+            .shape-canvas { width: 55px; height: 55px; }
+            .shapes-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
+            .player-name { font-size: 1.3rem; }
+            .score-value { font-size: 2rem; min-width: 60px; }
+            .start-btn { font-size: 1.2rem; padding: 6px 16px; }
+            .assist-btn { font-size: 0.9rem; padding: 5px 14px; }
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #836e46;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="question-area">
+        <div class="question-text" id="questionText">Can you find a triangle?</div>
+        <div class="timer-area">
+            <div class="timer-bar-bg"><div class="timer-bar" id="timerBar"></div></div>
+            <div class="time-number" id="timeDisplay">8s</div>
+        </div>
+    </div>
+
+    <div class="pk-row">
+        <div class="player-card player-left">
+            <div class="player-name left-name">🏆 Group A 🏆</div>
+            <div id="leftShapesGrid" class="shapes-grid"></div>
+            <div class="score-board">
+                <span class="score-label">⭐ Score</span>
+                <span class="score-value" id="leftScore">0</span>
+            </div>
+        </div>
+        <div class="player-card player-right">
+            <div class="player-name right-name">🏆 Group B 🏆</div>
+            <div id="rightShapesGrid" class="shapes-grid"></div>
+            <div class="score-board">
+                <span class="score-label">⭐ Score</span>
+                <span class="score-value" id="rightScore">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-bar">
+        <div class="info-area" id="progressInfo">第1 / 7题</div>
+        <div class="button-group">
+            <button class="start-btn" id="startBtn">START</button>
+            <button class="assist-btn" id="assistBtn">📖 Show Words: OFF</button>
+        </div>
+        <div class="winner-message" id="winnerMsg">✨ 按 START 开始对战 ✨</div>
+    </div>
+    <footer>⚡ 快速点击正确形状！先点对者得分，超时不得分 ⚡</footer>
+</div>
+
+<script>
+    // ---------- 游戏逻辑 (与之前完全相同，只保留核心功能) ----------
+    const SHAPES_LIST = ["triangle", "rectangle", "circle", "square", "star", "heart", "diamond"];
+    const TOTAL_QUESTIONS = 7;
+    const ANSWER_TIME = 8;
+
+    let currentQuestionIndex = 0;
+    let leftScore = 0, rightScore = 0;
+    let gameActive = false, canAnswer = false;
+    let timerInterval = null, timeLeft = ANSWER_TIME, nextQuestionTimeout = null;
+    let wordsVisible = false;
+
+    const questionTextEl = document.getElementById("questionText");
+    const timerBarEl = document.getElementById("timerBar");
+    const timeDisplayEl = document.getElementById("timeDisplay");
+    const leftScoreEl = document.getElementById("leftScore");
+    const rightScoreEl = document.getElementById("rightScore");
+    const progressInfoEl = document.getElementById("progressInfo");
+    const winnerMsgEl = document.getElementById("winnerMsg");
+    const startBtn = document.getElementById("startBtn");
+    const assistBtn = document.getElementById("assistBtn");
+    const leftGrid = document.getElementById("leftShapesGrid");
+    const rightGrid = document.getElementById("rightShapesGrid");
+
+    function drawShape(ctx, type, w, h) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        ctx.strokeStyle = "#4a2a12";
+        ctx.fillStyle = "#FFB347";
+        ctx.lineWidth = 2.5;
+        const centerX = w/2, centerY = h/2;
+        switch(type) {
+            case "triangle":
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY - h*0.35);
+                ctx.lineTo(centerX + w*0.4, centerY + h*0.25);
+                ctx.lineTo(centerX - w*0.4, centerY + h*0.25);
+                ctx.closePath();
+                ctx.fillStyle = "#F4A261";
+                ctx.fill();
+                ctx.stroke();
+                break;
+            case "rectangle":
+                ctx.fillStyle = "#E9C46A";
+                ctx.fillRect(centerX - w*0.35, centerY - h*0.25, w*0.7, h*0.5);
+                ctx.strokeRect(centerX - w*0.35, centerY - h*0.25, w*0.7, h*0.5);
+                break;
+            case "circle":
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, w*0.32, 0, Math.PI*2);
+                ctx.fillStyle = "#76B5C5";
+                ctx.fill();
+                ctx.stroke();
+                break;
+            case "square":
+                ctx.fillStyle = "#6A994E";
+                ctx.fillRect(centerX - w*0.3, centerY - h*0.3, w*0.6, h*0.6);
+                ctx.strokeRect(centerX - w*0.3, centerY - h*0.3, w*0.6, h*0.6);
+                break;
+            case "star":
+                let outerR = w*0.38, innerR = w*0.16, points = 5;
+                let step = Math.PI / points;
+                let rot = Math.PI/2 * -1;
+                ctx.beginPath();
+                for(let i = 0; i < 2 * points; i++) {
+                    let r = (i % 2 === 0) ? outerR : innerR;
+                    let angle = i * step + rot;
+                    let x = centerX + r * Math.cos(angle);
+                    let y = centerY + r * Math.sin(angle);
+                    if(i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = "#F4D03F";
+                ctx.fill();
+                ctx.stroke();
+                break;
+            case "heart":
+                ctx.fillStyle = "#E76F51";
+                ctx.beginPath();
+                let size = w*0.28;
+                ctx.moveTo(centerX, centerY + size*0.4);
+                ctx.bezierCurveTo(centerX - size*0.9, centerY - size*0.2, centerX - size*0.5, centerY - size*0.8, centerX, centerY - size*0.4);
+                ctx.bezierCurveTo(centerX + size*0.5, centerY - size*0.8, centerX + size*0.9, centerY - size*0.2, centerX, centerY + size*0.4);
+                ctx.fill();
+                ctx.stroke();
+                break;
+            case "diamond":
+                ctx.fillStyle = "#B5838D";
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY - h*0.38);
+                ctx.lineTo(centerX + w*0.38, centerY);
+                ctx.lineTo(centerX, centerY + h*0.38);
+                ctx.lineTo(centerX - w*0.38, centerY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                break;
+        }
+        ctx.restore();
+    }
+
+    function shuffleArray(arr) {
+        let array = [...arr];
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function applyWordsVisibility() {
+        document.querySelectorAll(".shape-label").forEach(label => {
+            label.style.display = wordsVisible ? "inline-block" : "none";
+        });
+    }
+
+    function updateAssistButtonUI() {
+        if (wordsVisible) {
+            assistBtn.innerHTML = "📖 Show Words: ON";
+            assistBtn.classList.add("active");
+        } else {
+            assistBtn.innerHTML = "📖 Show Words: OFF";
+            assistBtn.classList.remove("active");
+        }
+    }
+
+    function renderShapesGrid(player, shapeOrderArray, container) {
+        container.innerHTML = "";
+        for (let shape of shapeOrderArray) {
+            const card = document.createElement("div");
+            card.className = "shape-card";
+            const canvas = document.createElement("canvas");
+            canvas.width = 70;
+            canvas.height = 70;
+            canvas.classList.add("shape-canvas");
+            drawShape(canvas.getContext("2d"), shape, 70, 70);
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "shape-label";
+            labelSpan.innerText = shape.charAt(0).toUpperCase() + shape.slice(1);
+            labelSpan.style.display = wordsVisible ? "inline-block" : "none";
+            card.appendChild(canvas);
+            card.appendChild(labelSpan);
+            card.setAttribute("data-shape", shape);
+            card.addEventListener("click", (e) => {
+                e.stopPropagation();
+                handleShapeClick(player, shape);
+            });
+            container.appendChild(card);
+        }
+    }
+
+    function initShapesRandom() {
+        renderShapesGrid("left", shuffleArray(SHAPES_LIST), leftGrid);
+        renderShapesGrid("right", shuffleArray(SHAPES_LIST), rightGrid);
+    }
+
+    function setShapesEnabled(enabled) {
+        document.querySelectorAll(".shape-card").forEach(card => {
+            if (enabled) {
+                card.classList.remove("disabled-card");
+                card.style.pointerEvents = "auto";
+            } else {
+                card.classList.add("disabled-card");
+                card.style.pointerEvents = "none";
+            }
+        });
+    }
+
+    function stopTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        if (nextQuestionTimeout) clearTimeout(nextQuestionTimeout);
+        timerInterval = null;
+        nextQuestionTimeout = null;
+    }
+
+    function updateTimerUI() {
+        timeDisplayEl.innerText = `${timeLeft}s`;
+        let percent = (timeLeft / ANSWER_TIME) * 100;
+        timerBarEl.style.width = `${Math.max(0, percent)}%`;
+        timerBarEl.style.backgroundColor = timeLeft <= 3 ? "#e76f51" : "#f5a623";
+    }
+
+    function startTimerForQuestion() {
+        if (timerInterval) clearInterval(timerInterval);
+        timeLeft = ANSWER_TIME;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            if (!gameActive || !canAnswer) return;
+            if (timeLeft <= 1) {
+                if (canAnswer && gameActive) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    canAnswer = false;
+                    setShapesEnabled(false);
+                    winnerMsgEl.innerText = "⏰ Timeout! Next question ⏰";
+                    setTimeout(() => { if(gameActive) winnerMsgEl.innerText = getWinnerMsgByGame(); }, 800);
+                    goToNextQuestion();
+                } else if (timerInterval) clearInterval(timerInterval);
+            } else {
+                timeLeft--;
+                updateTimerUI();
+            }
+        }, 1000);
+    }
+
+    function handleShapeClick(player, shape) {
+        if (!gameActive || !canAnswer) return;
+        const required = SHAPES_LIST[currentQuestionIndex];
+        if (shape !== required) {
+            const groupName = player === 'left' ? 'Group A' : 'Group B';
+            winnerMsgEl.innerText = `❌ ${groupName} wrong! Try again ❌`;
+            setTimeout(() => { if(gameActive) winnerMsgEl.innerText = getWinnerMsgByGame(); }, 600);
+            return;
+        }
+        if (canAnswer && gameActive) {
+            canAnswer = false;
+            if (timerInterval) clearInterval(timerInterval);
+            if (player === 'left') {
+                leftScore++;
+                leftScoreEl.innerText = leftScore;
+                winnerMsgEl.innerText = "🎉 Group A +1 point! Fast! 🎉";
+            } else {
+                rightScore++;
+                rightScoreEl.innerText = rightScore;
+                winnerMsgEl.innerText = "🎉 Group B +1 point! Fast! 🎉";
+            }
+            setShapesEnabled(false);
+            nextQuestionTimeout = setTimeout(() => { if (gameActive) goToNextQuestion(); }, 1000);
+        }
+    }
+
+    function goToNextQuestion() {
+        if (nextQuestionTimeout) clearTimeout(nextQuestionTimeout);
+        if (!gameActive) return;
+        if (currentQuestionIndex + 1 >= TOTAL_QUESTIONS) {
+            finishGame();
+            return;
+        }
+        currentQuestionIndex++;
+        canAnswer = true;
+        updateQuestionUI();
+        stopTimer();
+        startTimerForQuestion();
+        setShapesEnabled(true);
+        progressInfoEl.innerText = `Question ${currentQuestionIndex+1} / ${TOTAL_QUESTIONS}`;
+    }
+
+    function updateQuestionUI() {
+        const shape = SHAPES_LIST[currentQuestionIndex];
+        let text = "";
+        switch(shape) {
+            case "triangle": text = "Can you find a triangle?"; break;
+            case "rectangle": text = "Can you find a rectangle?"; break;
+            case "circle": text = "Can you find a circle?"; break;
+            case "square": text = "Can you find a square?"; break;
+            case "star": text = "Can you find a star?"; break;
+            case "heart": text = "Can you find a heart?"; break;
+            case "diamond": text = "Can you find a diamond?"; break;
+        }
+        questionTextEl.innerText = text;
+    }
+
+    function finishGame() {
+        gameActive = false;
+        canAnswer = false;
+        stopTimer();
+        setShapesEnabled(false);
+        let msg = leftScore > rightScore ? "🏆 Group A Wins! 🏆" : (rightScore > leftScore ? "🏆 Group B Wins! 🏆" : "🤝 It's a tie! Both great! 🤝");
+        winnerMsgEl.innerText = msg;
+        progressInfoEl.innerText = `Finished ${TOTAL_QUESTIONS} questions · Game Over`;
+        startBtn.innerText = "START";
+    }
+
+    function getWinnerMsgByGame() {
+        if (!gameActive) return winnerMsgEl.innerText;
+        if (leftScore === 0 && rightScore === 0) return "⚡ Click the correct shape! ⚡";
+        return `Group A ${leftScore}  :  ${rightScore} Group B`;
+    }
+
+    function resetAndStartGame() {
+        stopTimer();
+        leftScore = 0; rightScore = 0;
+        leftScoreEl.innerText = "0"; rightScoreEl.innerText = "0";
+        currentQuestionIndex = 0;
+        gameActive = true;
+        canAnswer = true;
+        initShapesRandom();
+        updateQuestionUI();
+        setShapesEnabled(true);
+        timeLeft = ANSWER_TIME;
+        updateTimerUI();
+        startTimerForQuestion();
+        progressInfoEl.innerText = `Question 1 / ${TOTAL_QUESTIONS}`;
+        winnerMsgEl.innerText = "⚔️ Game On! Quick tap! ⚔️";
+        startBtn.innerText = "START";
+        applyWordsVisibility();
+    }
+
+    function onStartGame() {
+        if (gameActive) {
+            if (confirm("Restart the game? Current scores will be reset.")) {
+                resetAndStartGame();
+            }
+        } else {
+            resetAndStartGame();
+        }
+    }
+
+    function toggleWordAssist() {
+        wordsVisible = !wordsVisible;
+        applyWordsVisibility();
+        updateAssistButtonUI();
+    }
+
+    function initialSetup() {
+        initShapesRandom();
+        setShapesEnabled(false);
+        gameActive = false;
+        canAnswer = false;
+        leftScore = 0; rightScore = 0;
+        leftScoreEl.innerText = "0"; rightScoreEl.innerText = "0";
+        progressInfoEl.innerText = "Question 1 / 7";
+        questionTextEl.innerText = "Can you find a triangle?";
+        winnerMsgEl.innerText = "✨ Press START to battle ✨";
+        startBtn.innerText = "START";
+        timeLeft = ANSWER_TIME;
+        updateTimerUI();
+        wordsVisible = false;
+        applyWordsVisibility();
+        updateAssistButtonUI();
+        if (timerInterval) clearInterval(timerInterval);
+    }
+
+    assistBtn.addEventListener("click", toggleWordAssist);
+    startBtn.addEventListener("click", onStartGame);
+    initialSetup();
+</script>
+</body>
+</html>
